@@ -1,7 +1,7 @@
 {
   "siteUrl": "https://botlists.docs.potenfyr.in/",
   "summary": {
-    "live": 27,
+    "live": 28,
     "deprecated": 1,
     "shutdown": 0,
     "unknown": 0
@@ -83,6 +83,12 @@
       "listId": "discordlist.gg",
       "listName": "dlist.gg",
       "website": "https://discordlist.gg/",
+      "state": "live"
+    },
+    {
+      "listId": "discordplace.com",
+      "listName": "DiscordPlace",
+      "website": "https://discordplace.com/bots",
       "state": "live"
     },
     {
