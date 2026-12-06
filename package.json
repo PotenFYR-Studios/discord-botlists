@@ -66,6 +66,7 @@
     "!dist/**/*.map",
     "README.md",
     "LICENSE",
+    "COMMONS-CLAUSE",
     "NOTICE.md"
   ],
   "sideEffects": false,
