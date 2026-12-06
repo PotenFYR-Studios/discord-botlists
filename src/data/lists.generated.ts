@@ -265,6 +265,26 @@ export const BOTLISTS: readonly BotlistRecord[] = [
     supports: { post: true, get: false, widget: false, webhook: true },
   },
   {
+    id: "discordplace.com",
+    name: "DiscordPlace",
+    website: "https://discordplace.com/bots",
+    apiDocs: "https://discordplace.com/bots/api",
+    apiPost: "https://discordplace.com/api/v1/bot/stats",
+    postField: "guildCount",
+    postMethod: "POST",
+    shardField: "shardCount",
+    shardIdField: null,
+    shardsArrayField: null,
+    apiGet: "https://discordplace.com/api/v1/bots/:id",
+    viewBot: "https://discordplace.com/bots/:id",
+    widget: "https://discordplace.com/api/widget/bot/:id.svg",
+    authHeader: "Authorization",
+    authScheme: "Bearer",
+    tokenEnvKey: "DBL_DISCORDPLACECOM",
+    webhook: { header: "X-DiscordPlace-Signature", voterField: "userId", eventField: "type" },
+    supports: { post: true, get: true, widget: true, webhook: true },
+  },
+  {
     id: "discords.com",
     name: "Bots for Discord",
     website: "https://discords.com/bots/",
@@ -566,4 +586,4 @@ export const BOTLISTS: readonly BotlistRecord[] = [
   },
 ];
 
-export const BOTLIST_COUNT = 28;
+export const BOTLIST_COUNT = 29;

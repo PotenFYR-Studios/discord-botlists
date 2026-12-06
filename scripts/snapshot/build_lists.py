@@ -37,6 +37,7 @@ AUTH_OVERRIDE = {
     "discover.fluxpoint.dev": "Authorization",
     "carbonitex.net": "key",
     "thediscordlist.com": "Authorization",
+    "discordplace.com": "Authorization",
 }
 
 # vote webhook knowledge per list: [header that carries the secret, body field holding the voter id]
@@ -63,6 +64,9 @@ AUTH_OVERRIDE = {
 # - discordforge.org webhooks v2 POST {id, type:"vote.created", created_at,
 #   bot_id, data:{voter_id, streak, total_votes, weekly_votes}} signed with
 #   X-Forge-Signature: sha256=<hex hmac of raw body>.
+# - discordplace.com POSTs {type:"vote"|"test", id, botId, userId, votedAt,
+#   nextVoteAt} signed with X-DiscordPlace-Signature: t=<unix>,v1=<hex hmac of
+#   "<t>.<raw body>"> (discordplace.com/bots/api, verified 2026-12-06).
 WEBHOOK_HINTS = {
     "top.gg": {"header": "Authorization", "voterField": "user", "eventField": "type"},
     "discordbotlist.com": {"header": "Authorization", "voterField": "id", "eventField": None},
@@ -77,6 +81,7 @@ WEBHOOK_HINTS = {
     "topbot.gg": {"header": "x-topbot-signature", "voterField": "user", "eventField": "event"},
     "thediscordlist.com": {"header": "X-TDL-Signature", "voterField": "data.user.id", "eventField": "event"},
     "discordforge.org": {"header": "X-Forge-Signature", "voterField": "voter_id", "eventField": "type"},
+    "discordplace.com": {"header": "X-DiscordPlace-Signature", "voterField": "userId", "eventField": "type"},
 }
 
 # lists verified operational in September 2026 that the stale BotBlock
@@ -111,6 +116,20 @@ NEW_LISTS = {
         "api_field": "server_count",
         "api_shard_count": "shard_count",
         "view_bot": "https://thediscordlist.com/bots/:id",
+    },
+    # Added 2026-12-06 (issue #83). BotBlock registry entry discordplace.com
+    # (botblock/data#117) + discordplace.com/bots/api. The API key identifies
+    # the bot, so the stats route has no :id. Not affiliated with discord.place.
+    "discordplace.com": {
+        "name": "DiscordPlace",
+        "url": "https://discordplace.com/bots",
+        "api_docs": "https://discordplace.com/bots/api",
+        "api_post": "https://discordplace.com/api/v1/bot/stats",
+        "api_field": "guildCount",
+        "api_shard_count": "shardCount",
+        "api_get": "https://discordplace.com/api/v1/bots/:id",
+        "view_bot": "https://discordplace.com/bots/:id",
+        "bot_widget": "https://discordplace.com/api/widget/bot/:id.svg",
     },
 }
 
@@ -147,7 +166,7 @@ MANUAL = {"discords.com": {
 }
 
 # lists whose token must be sent as "<scheme> <token>".
-AUTH_SCHEME = {"topbot.gg": "Bearer", "thediscordlist.com": "Bearer", "discordforge.org": "Bearer"}
+AUTH_SCHEME = {"topbot.gg": "Bearer", "thediscordlist.com": "Bearer", "discordforge.org": "Bearer", "discordplace.com": "Bearer"}
 
 # human-reviewed lifecycle verdicts, kept here so regenerating never drops them.
 # discordextremelist.xyz, disforge.com, disq.ink, omniplex.gg and radarcord.net were

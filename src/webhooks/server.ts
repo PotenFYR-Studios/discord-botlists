@@ -448,10 +448,11 @@ export class VoteWebhookServer extends EventEmitter {
 
   private verifySignatureHex(listId: string, rawBody: string, headers: Record<string, string>, key: string): boolean {
     // Timestamped scheme: "t=<unix seconds>,v1=<hex hmac-sha256 of '<t>.<raw
-    // body>'>". top.gg's x-topgg-signature and DisQ's x-disq-signature
-    // (docs.disq.ink/webhooks/overview) both use it. It does not match the
-    // plain raw-body schemes below, so it is checked first.
-    for (const name of ['x-topgg-signature', 'x-disq-signature', 'x-tdl-signature']) {
+    // body>'>". top.gg's x-topgg-signature, DisQ's x-disq-signature
+    // (docs.disq.ink/webhooks/overview), TheDiscordList's x-tdl-signature and
+    // DiscordPlace's x-discordplace-signature (discordplace.com/bots/api) use it.
+    // It does not match the plain raw-body schemes below, so it is checked first.
+    for (const name of ['x-topgg-signature', 'x-disq-signature', 'x-tdl-signature', 'x-discordplace-signature']) {
       const sig = headers[name];
       if (typeof sig !== 'string' || !sig) continue;
       const t = /(?:^|,)\s*t=([^,]+)/.exec(sig)?.[1]?.trim();

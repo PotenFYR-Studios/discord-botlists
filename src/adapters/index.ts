@@ -13,8 +13,8 @@
  *   Hono, Elysia, Next.js route handlers, SvelteKit, Remix, Bun, Deno,
  *   Cloudflare Workers, h3/Nitro:  fetchHandler(lists.webhook)  (Request -> Response)
  *
- * Signature-based lists (top.gg v1, DisQ, TheDiscordList, TopBot, DiscordForge
- * v2) sign the EXACT bytes. Give the adapter the raw body (`express.raw`,
+ * Signature-based lists (top.gg v1, DisQ, TheDiscordList, DiscordPlace, TopBot,
+ * DiscordForge v2) sign the EXACT bytes. Give the adapter the raw body (`express.raw`,
  * `fastify-raw-body`, koa-bodyparser's `rawBody`) or a stream it can read;
  * with only a parsed body it re-serialises JSON, which matches for most
  * senders but is not guaranteed byte-identical.

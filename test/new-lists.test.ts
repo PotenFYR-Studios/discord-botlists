@@ -67,6 +67,94 @@ describe('TheDiscordList', () => {
   });
 });
 
+// DiscordPlace - discordplace.com/bots/api: Bearer auth, POST /api/v1/bot/stats
+// (the key identifies the bot, no :id), signed webhooks
+// "X-DiscordPlace-Signature: t={unix},v1={hex hmac of '<t>.<raw body>'}".
+const DP_VOTE = {
+  type: 'vote',
+  id: 'cmg1x2y3z0001',
+  botId: '1234567890123456789',
+  userId: '9876543210987654321',
+  votedAt: '2026-10-13T08:12:00.000Z',
+  nextVoteAt: '2026-10-13T20:12:00.000Z',
+};
+
+describe('DiscordPlace', () => {
+  const sign = (raw: string, secret = 's', t = '1760343120') =>
+    `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}`;
+
+  test('is registered with Bearer auth and an id-less stats route', () => {
+    const list = resolveList('discordplace.com')!;
+    expect(list.name).toBe('DiscordPlace');
+    expect(list.authScheme).toBe('Bearer');
+    expect(list.apiPost).toBe('https://discordplace.com/api/v1/bot/stats');
+    expect(list.postField).toBe('guildCount');
+    expect(list.shardField).toBe('shardCount');
+    expect(list.supports.webhook).toBe(true);
+  });
+
+  test('posts guildCount with an Authorization: Bearer header', async () => {
+    const realFetch = globalThis.fetch;
+    const seen: { url: string; auth: string | null; body: string }[] = [];
+    globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+      seen.push({ url: String(url), auth: new Headers(init?.headers).get('authorization'), body: String(init?.body ?? '') });
+      return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as typeof fetch;
+    try {
+      const client = new Botlists({ botId: '1234567890123456789', tokens: { 'discordplace.com': 'tok' }, webhook: { autoStart: false } });
+      await client.postStats({ serverCount: 5 });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    const hit = seen.find((s) => s.url === 'https://discordplace.com/api/v1/bot/stats');
+    expect(hit?.auth).toBe('Bearer tok');
+    expect(JSON.parse(hit!.body).guildCount).toBe(5);
+  });
+
+  test('verifies X-DiscordPlace-Signature and parses the vote', () => {
+    const server = new VoteWebhookServer({
+      secret: { 'discordplace.com': 's' },
+      security: { hmac: { 'discordplace.com': 's' } },
+    });
+    let got: { voterId?: string | null; botId?: string | null } | null = null;
+    server.on('vote', (v: typeof got) => (got = v));
+    const raw = JSON.stringify(DP_VOTE);
+    const parsed = server.ingest('discordplace.com', DP_VOTE, { headers: { 'x-discordplace-signature': sign(raw) } });
+    expect(parsed?.event).toBe('vote');
+    expect(got?.voterId).toBe('9876543210987654321');
+    expect(got?.botId).toBe('1234567890123456789');
+  });
+
+  test('the "Send a test" delivery is a test event, not a vote', () => {
+    const server = new VoteWebhookServer({
+      secret: { 'discordplace.com': 's' },
+      security: { hmac: { 'discordplace.com': 's' } },
+    });
+    let votes = 0;
+    server.on('vote', () => votes++);
+    const body = { ...DP_VOTE, type: 'test' };
+    const parsed = server.ingest('discordplace.com', body, { headers: { 'x-discordplace-signature': sign(JSON.stringify(body)) } });
+    expect(parsed?.event).toBe('test');
+    expect(votes).toBe(0);
+  });
+
+  test('rejects a signature made with the wrong secret', () => {
+    const server = new VoteWebhookServer({
+      secret: { 'discordplace.com': 's' },
+      security: { hmac: { 'discordplace.com': 's' } },
+    });
+    let votes = 0;
+    const errors: string[] = [];
+    server.on('vote', () => votes++);
+    server.on('error', (e: Error) => errors.push(e.message));
+    const raw = JSON.stringify(DP_VOTE);
+    const parsed = server.ingest('discordplace.com', DP_VOTE, { headers: { 'x-discordplace-signature': sign(raw, 'wrong') } });
+    expect(parsed).toBeNull();
+    expect(votes).toBe(0);
+    expect(errors).toEqual(['invalid signature for discordplace.com (ingest)']);
+  });
+});
+
 describe('registry corrections', () => {
   test('discordforge uses the v1 stats route (legacy returns 410)', () => {
     const list = resolveList('discordforge.org')!;
