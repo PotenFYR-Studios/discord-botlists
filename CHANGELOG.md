@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-06
+
 ### Added
 - **Framework adapters** `expressHandler`, `nodeHandler`, `fastifyHandler`, `koaHandler`, `lambdaHandler`, `fetchHandler` (also `@potenfyrstudios/discord-botlists/adapters`) and the core `webhook.process()`: use your existing server, no built-in server needed. `handleRequest` accepts `{ list }`.
 - **`client.attach()`**: waits for any Discord library to be ready (events + readiness polling), posts, then auto-posts.
