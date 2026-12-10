@@ -1,9 +1,9 @@
 {
   "siteUrl": "https://botlists.docs.potenfyr.in/",
   "summary": {
-    "live": 28,
+    "live": 27,
     "deprecated": 1,
-    "shutdown": 0,
+    "shutdown": 1,
     "unknown": 0
   },
   "entries": [
@@ -131,7 +131,7 @@
       "listId": "omniplex.gg",
       "listName": "Omniplex",
       "website": "https://omniplex.gg/",
-      "state": "live"
+      "state": "shutdown"
     },
     {
       "listId": "radarcord.net",

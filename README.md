@@ -422,7 +422,7 @@ Missing a list? [Open a list request](https://github.com/PotenFYR-Studios/discor
 ## Live status
 
 <!-- STATUS:START -->
-🟢 28 live | 🟡 1 deprecated | 🔴 0 shutdown | ⚪ 0 unknown
+🟢 27 live | 🟡 1 deprecated | 🔴 1 shutdown | ⚪ 0 unknown
 
 | List | Status |
 | --- | --- |
@@ -446,7 +446,7 @@ Missing a list? [Open a list request](https://github.com/PotenFYR-Studios/discor
 | [DisQ](https://disq.ink/) | 🟢 live |
 | [DList.Space](https://dlist.space/) | 🟢 live |
 | [JustDiscord](https://justdiscord.org/) | 🟢 live |
-| [Omniplex](https://omniplex.gg/) | 🟢 live |
+| [Omniplex](https://omniplex.gg/) | 🔴 shutdown |
 | [Radarcord](https://radarcord.net/) | 🟢 live |
 | [Stellar Bot List](https://stellarbotlist.com/) | 🟢 live |
 | [TheDiscordList](https://thediscordlist.com/) | 🟢 live |
