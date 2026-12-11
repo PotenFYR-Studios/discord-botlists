@@ -1,10 +1,10 @@
 {
   "siteUrl": "https://botlists.docs.potenfyr.in/",
   "summary": {
-    "live": 27,
+    "live": 26,
     "deprecated": 1,
     "shutdown": 1,
-    "unknown": 0
+    "unknown": 1
   },
   "entries": [
     {
@@ -137,7 +137,7 @@
       "listId": "radarcord.net",
       "listName": "Radarcord",
       "website": "https://radarcord.net/",
-      "state": "live"
+      "state": "unknown"
     },
     {
       "listId": "stellarbotlist.com",
