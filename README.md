@@ -422,7 +422,7 @@ Missing a list? [Open a list request](https://github.com/PotenFYR-Studios/discor
 ## Live status
 
 <!-- STATUS:START -->
-🟢 27 live | 🟡 1 deprecated | 🔴 0 shutdown | ⚪ 1 unknown
+🟢 26 live | 🟡 1 deprecated | 🔴 0 shutdown | ⚪ 2 unknown
 
 | List | Status |
 | --- | --- |
@@ -431,7 +431,7 @@ Missing a list? [Open a list request](https://github.com/PotenFYR-Studios/discor
 | [Bots on Discord](https://bots.ondiscord.xyz/) | 🟢 live |
 | [Carbonitex](https://www.carbonitex.net/discord/bots) | 🟢 live |
 | [Cybralist](https://cybralist.com/) | 🟢 live |
-| [Discord Bots](https://discord.bots.gg/) | 🟢 live |
+| [Discord Bots](https://discord.bots.gg/) | ⚪ unknown |
 | [discord.place](https://discord.place/bots) | 🟢 live |
 | [Rovel Discord List](https://discord.rovelstars.com) | ⚪ unknown |
 | [Discord Bot List](https://discordbotlist.com/) | 🟢 live |
