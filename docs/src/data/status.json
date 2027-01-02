@@ -1,10 +1,10 @@
 {
   "siteUrl": "https://botlists.docs.potenfyr.in/",
   "summary": {
-    "live": 26,
+    "live": 28,
     "deprecated": 1,
     "shutdown": 0,
-    "unknown": 2
+    "unknown": 0
   },
   "entries": [
     {
@@ -53,7 +53,7 @@
       "listId": "discord.rovelstars.com",
       "listName": "Rovel Discord List",
       "website": "https://discord.rovelstars.com",
-      "state": "unknown"
+      "state": "live"
     },
     {
       "listId": "discordbotlist.com",
@@ -113,7 +113,7 @@
       "listId": "disq.ink",
       "listName": "DisQ",
       "website": "https://disq.ink/",
-      "state": "unknown"
+      "state": "live"
     },
     {
       "listId": "dlist.space",
