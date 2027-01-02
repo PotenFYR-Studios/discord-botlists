@@ -67,6 +67,7 @@ Requirements: Node.js 18+ or Bun 1.1+. No peer dependencies.
 | discord.js | pass `client` - reads `guilds.cache.size`, shard info |
 | Eris | pass `client` - reads the guilds Map |
 | Oceanic | pass `client` - reads the guilds Map |
+| [@someone](https://at.js.org/someone) | pass `client` - asks Discord for the total, no cache or gateway needed |
 | Any other client | pass `client` if it exposes `guilds` |
 | Anything else / no framework | use `statsProvider` or pass stats explicitly |
 
@@ -182,7 +183,7 @@ lists.on('vote', (v) => reward(v.voterId));
 
 Signature lists (top.gg v1, DisQ, TheDiscordList, TopBot, DiscordForge v2) sign the exact bytes, so give the adapter the raw body (`express.raw`, `fastify-raw-body`, koa-bodyparser `rawBody`) or leave the stream untouched. Parsed-only bodies are re-serialised, which usually matches but is not guaranteed.
 
-**Discord libraries.** Written for discord.js (v13/v14, sharded or not, including `ShardingManager`), Eris, Oceanic, Fluxer, Discordeno, Seyfert, or your own object.
+**Discord libraries.** Written for discord.js (v13/v14, sharded or not, including `ShardingManager`), Eris, Oceanic, Fluxer, Discordeno, Seyfert, @someone, or your own object.
 
 ```ts
 const lists = new Botlists({ client });

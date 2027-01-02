@@ -172,6 +172,27 @@ describe('client readers', () => {
     expect((await readClientStats({ cache: { guilds: new Map([['a', 1], ['b', 2]]) } })).serverCount).toBe(2);
   });
 
+  test('@someone: total from Discord, shard count from the gateway', async () => {
+    const guilds = { cache: new Map() };
+    const fetchApplication = async () => ({ guildCount: 42 });
+    const shards = Object.assign(new Map(), { first: () => ({ id: 2, count: 4 }) });
+    expect(await readClientStats({ guilds, fetchApplication, gateway: { shards } })).toEqual({ serverCount: 42, shardCount: 4 });
+  });
+
+  test('@someone without a gateway, or when Discord does not answer', async () => {
+    const serverless = {
+      guilds: { cache: new Map() },
+      fetchApplication: async () => ({ guildCount: 42 }),
+      get gateway(): never {
+        throw new Error('The client has no Gateway plugin');
+      },
+    };
+    expect(await readClientStats(serverless)).toEqual({ serverCount: 42 });
+    // an empty cache must not be posted as 0 servers
+    const failing = { guilds: { cache: new Map() }, fetchApplication: async () => Promise.reject(new Error('down')) };
+    expect(await readClientStats(failing)).toEqual({});
+  });
+
   test('plain numbers and hostile objects never throw', async () => {
     expect((await readClientStats({ guildCount: 12 })).serverCount).toBe(12);
     expect(

@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **[@someone](https://at.js.org/someone) clients**: server counts come from `client.fetchApplication()`, so they cover every process and work without a cache or gateway. Shard counts come from the `Gateway` plugin.
+
 ## [1.0.4] - 2026-12-06
 
 ### Added
