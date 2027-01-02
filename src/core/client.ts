@@ -5,7 +5,7 @@ import type { StatsPayload } from '../types.js';
  *
  * No library is imported: everything is duck-typed so one code path serves
  * discord.js (v13/v14, plus ShardingManager and child-shard clients), Eris,
- * Oceanic, Fluxer, Discordeno (cache plugin), Seyfert (async cache), custom
+ * Oceanic, Fluxer, Discordeno (cache plugin), Seyfert (async cache), @someone, custom
  * wrappers and plain objects such as `{ guildCount: 123 }`. Every probe is
  * wrapped: a library change can degrade to "unknown", never throw.
  *
@@ -104,15 +104,27 @@ export async function readClientStats(client: unknown): Promise<Partial<StatsPay
     }
   }
 
+  // @someone: Discord's own total, so it covers every process and needs no cache or gateway
+  const fetchApplication = c['fetchApplication'];
+  if (out.serverCount === undefined && typeof fetchApplication === 'function') {
+    const application = obj(await attempt(() => (fetchApplication as () => unknown).call(c)));
+    const total = num(application?.['guildCount']);
+    if (total !== null) out.serverCount = total;
+  }
+
   if (out.serverCount === undefined) {
     const local = await readLocalGuildCount(client);
-    if (local !== null) out.serverCount = local;
+    // the @someone cache is off by default, so 0 there means unknown
+    if (local !== null && !(local === 0 && typeof fetchApplication === 'function')) out.serverCount = local;
   }
 
   if (out.shardCount === undefined) {
     const ws = obj(c['ws']);
     const options = obj(c['options']);
-    const gateway = obj(c['gateway']);
+    // @someone throws here without its Gateway plugin
+    const gateway = obj(await attempt(() => c['gateway']));
+    const gatewayShards = obj(gateway?.['shards']);
+    const firstShard = typeof gatewayShards?.['first'] === 'function' ? obj((gatewayShards['first'] as () => unknown).call(gatewayShards)) : null;
     const shards = obj(c['shards']);
     const candidates = [
       num(shardUtil?.['count']),
@@ -124,6 +136,7 @@ export async function readClientStats(client: unknown): Promise<Partial<StatsPay
       Array.isArray(ws?.['shards']) ? (ws!['shards'] as unknown[]).length : null,
       typeof gateway?.['lastShardId'] === 'number' ? (gateway['lastShardId'] as number) + 1 : null,
       num(gateway?.['totalShards']),
+      num(firstShard?.['count']),
     ];
     const found = candidates.find((n) => n !== null && n > 0);
     if (found !== undefined && found !== null) out.shardCount = found;
@@ -160,5 +173,7 @@ export function looksReady(client: unknown): boolean {
   }
   if (typeof c['ready'] === 'boolean') return c['ready'];
   if (typeof c['readyAt'] !== 'undefined' && c['readyAt'] !== null) return true;
+  // @someone asks Discord for its count, which works before the gateway connects
+  if (typeof c['fetchApplication'] === 'function' && !('readyAt' in c)) return true;
   return false;
 }
