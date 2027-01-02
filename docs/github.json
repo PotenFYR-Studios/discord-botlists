@@ -1,0 +1,5 @@
+{
+  "$schema": "https://docs.potenfyr.in/github.schema.json",
+  "category": "Discord & Web",
+  "summary": "TypeScript SDK for bot statistics, vote webhooks and normalized Discord bot list data."
+}

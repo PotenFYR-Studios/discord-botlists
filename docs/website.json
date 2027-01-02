@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.potenfyr.in/website.schema.json",
+  "category": "Discord & Web",
+  "summary": "Publish bot statistics to multiple Discord lists, handle vote webhooks and normalize API responses in one SDK.",
+  "tags": [
+    "Discord",
+    "TypeScript",
+    "SDK"
+  ],
+  "featured": false
+}

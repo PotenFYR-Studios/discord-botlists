@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.png" width="88" height="88" alt="discord-botlists logo"></p>
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,50:ec4899,100:f97316&height=220&section=header&text=discord-botlists&fontSize=52&fontColor=ffffff&fontAlignY=34&desc=Votes%20%C2%B7%20Stats%20%C2%B7%20Webhooks%20%C2%B7%20Every%20botlist%2C%20one%20SDK&descSize=18&descAlignY=55&animation=twinkling" width="100%" alt="discord-botlists banner"/>
@@ -22,6 +24,16 @@
 </div>
 
 ---
+
+<!-- walkthrough -->
+## Visual walkthrough
+
+Follow one sample response through the SDK. The second frame shows the fields returned by the local parser.
+
+[![List response followed by normalized fields](docs/assets/walkthrough.gif)](https://docs.potenfyr.in/repo/discord-botlists/)
+
+[1. List response](docs/assets/preview.png) · [2. Normalized fields](docs/assets/detail.png) · [Open documentation](https://docs.potenfyr.in/repo/discord-botlists/)
+<!-- /walkthrough -->
 
 ## Why discord-botlists
 

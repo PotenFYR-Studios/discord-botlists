@@ -1,0 +1,383 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Discord & Web",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "discord-botlists",
+      "summary": "Post Discord bot statistics, collect vote events and normalize bot list responses in one TypeScript SDK.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Post a server count"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use Node.js 18+ or Bun 1.1+. Set TOPGG_TOKEN in the bot process environment."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "npm install @potenfyrstudios/discord-botlists"
+        },
+        {
+          "type": "code",
+          "language": "js",
+          "text": "import { Botlists } from '@potenfyrstudios/discord-botlists'\n\nconst lists = new Botlists({ tokens: { 'top.gg': process.env.TOPGG_TOKEN } })\nconsole.log(await lists.postStats({ serverCount: 42 }))"
+        },
+        {
+          "type": "paragraph",
+          "text": "Replace 42 with your guild count across all shards. To post periodically, provide a client or statsProvider and call startAutoPost() after the bot is ready."
+        },
+        {
+          "type": "heading",
+          "text": "Receive votes"
+        },
+        {
+          "type": "paragraph",
+          "text": "Mount an adapter or use the built-in server. An Express route at /votes/:list receives Top.gg events at /votes/top.gg. Set a separate secret per list and preserve the raw request body for verification."
+        },
+        {
+          "type": "link",
+          "text": "Review the API reference",
+          "href": "/repo/discord-botlists/docs-api-reference.html"
+        },
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Bot statistics",
+            "Provider adapters",
+            "Listing services"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "src/index.ts",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "DBL_TEST_BOT_ID",
+              "Identify the bot used by integration tests."
+            ],
+            [
+              "DBL_TEST_SERVER_COUNT",
+              "Set the server count sent by the test fixture."
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "dotenv",
+          "text": "DBL_TEST_SERVER_COUNT=1"
+        },
+        {
+          "type": "source",
+          "path": ".env.example",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Start with one provider and a test bot. Check the provider response before adding more listings. Keep provider tokens out of the repository."
+        },
+        {
+          "type": "heading",
+          "text": "Workflows"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/ci.yml",
+          "text": "CI"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/release.yml",
+          "text": "Release"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/status-sync.yml",
+          "text": "Status sync"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Publish one bot statistic",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in discord-botlists.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Install @potenfyrstudios/discord-botlists in the bot project. Use a test listing that you control and supply the bot ID and provider token through the process environment."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use the explicit-count example below only after replacing the count with your actual guild count. The call publishes to the configured listing. For a connected client, wait for readiness and let the library read its guild cache."
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "import { Botlists } from '@potenfyrstudios/discord-botlists';\n\nconst botId = process.env.BOT_ID;\nconst token = process.env.TOPGG_TOKEN;\nif (!botId || !token) throw new Error('Missing listing settings');\nconst lists = new Botlists({ botId, tokens: { 'top.gg': token } });\nconst report = await lists.postStats({ serverCount: 1 });"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "Inspect the returned report per provider. Compare the successful count with the listing. Add more providers one at a time so a missing token is distinguishable from a transport error."
+        },
+        {
+          "type": "details",
+          "title": "A report contains a failure for one provider",
+          "text": "Use doctor() to review that provider's setup. Confirm its listing ID and token name. Check client readiness before assuming that a zero guild count is accurate."
+        },
+        {
+          "type": "source",
+          "path": ".env.example",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace discord-botlists through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Client counts",
+            "Payload builder",
+            "Provider HTTP request",
+            "Per-list report"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The library can collect statistics from a client, a statsProvider callback or an explicit payload. Posting statistics and receiving votes are independent paths. A webhook adapter normalizes incoming votes, while the optional ledger records voter history. Never use live webhook secrets as sample values."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "botId",
+              "Use the listing's application identifier for a clientless integration."
+            ],
+            [
+              "tokens",
+              "Map each provider name to its own private credential."
+            ],
+            [
+              "statsProvider",
+              "Return counts from the owner of your shard aggregation."
+            ],
+            [
+              "webhook.secret",
+              "Check incoming provider requests independently of outbound posting credentials."
+            ],
+            [
+              "DBL_TEST_SERVER_COUNT",
+              "This setting belongs to the live test harness, not production configuration."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Guild and shard counts",
+          "path": "src/core/client.ts"
+        },
+        {
+          "type": "source",
+          "text": "Provider requests",
+          "path": "src/core/http.ts"
+        },
+        {
+          "type": "source",
+          "text": "Framework adapters",
+          "path": "src/adapters/index.ts"
+        },
+        {
+          "type": "source",
+          "text": "Vote persistence",
+          "path": "src/votes/ledger.ts"
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to discord-botlists reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "bun install --frozen-lockfile\nbun run lint\nbun run build\nbun run test"
+        },
+        {
+          "type": "paragraph",
+          "text": "Check both the library bundle and the announcement tests. Keep live-provider tests separate from local checks. Inspect the package dry run before publishing."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "test/announcer.test.ts"
+        },
+        {
+          "type": "heading",
+          "text": "Automation triggers"
+        },
+        {
+          "type": "paragraph",
+          "text": "A master push updates the release draft. The hourly status sync is separate from the package build. Check the tested package contents before publishing a draft."
+        },
+        {
+          "type": "source",
+          "text": "CI",
+          "path": ".github/workflows/ci.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master) · pull request (branches master)."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "test",
+              "No prerequisite job",
+              "Build / Unit tests / Package size guard"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "Release",
+          "path": ".github/workflows/release.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master) · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "draft-release",
+              "No prerequisite job",
+              "Sync package.json version with latest tag"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "Status sync",
+          "path": ".github/workflows/status-sync.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by 0 * * * * UTC · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "sync",
+              "No prerequisite job",
+              "Publish live board to the status-data branch (silent) / Open or update the dead-list tracking issue / Close the tracking issue once every dead list is marked"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Inspect a run"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Actions and match the branch and commit to the change you are checking.",
+            "Inspect the first failed job and its prerequisites. A skipped job may have a branch filter or a failed dependency.",
+            "For published artifacts, compare the revision and filename with the release or deployment record before distributing it."
+          ]
+        },
+        {
+          "type": "link",
+          "text": "View workflow runs",
+          "href": "https://github.com/PotenFYR-Studios/discord-botlists/actions"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/discord-botlists/releases"
+        }
+      ]
+    }
+  ],
+  "logo": "assets/logo.png"
+}
