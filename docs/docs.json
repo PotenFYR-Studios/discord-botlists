@@ -377,6 +377,1227 @@
           "href": "https://github.com/PotenFYR-Studios/discord-botlists/releases"
         }
       ]
+    },
+    {
+      "slug": "api-reference",
+      "title": "API Reference",
+      "summary": "Every class, method and type.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Every class, method and type."
+        },
+        {
+          "type": "heading",
+          "text": "class Botlists extends EventEmitter",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Method",
+            "Returns",
+            "Description"
+          ],
+          "rows": [
+            [
+              "postStats(stats?, opts?)",
+              "Promise<PostReport>",
+              "Post to every tokened list, filter with only or skip"
+            ],
+            [
+              "postStatsTo(list, stats?)",
+              "Promise<PostResult>",
+              "Post to one list"
+            ],
+            [
+              "postViaBotBlock(stats?)",
+              "Promise<PostReport>",
+              "Single BotBlock fan-out"
+            ],
+            [
+              "startWebhooks(port?)",
+              "Promise<string>",
+              "Start the realtime server, returns address"
+            ],
+            [
+              "stopWebhooks()",
+              "Promise<void>",
+              "Stop the server"
+            ],
+            [
+              "ingestWebhook(list, body, isTest?)",
+              "void",
+              "Feed a webhook from your own framework"
+            ],
+            [
+              "fetchBot(list, botId?)",
+              "Promise<UniversalBot>",
+              "Normalized bot data from one list"
+            ],
+            [
+              "fetchVotes(list, botId?)",
+              "Promise<number | null>",
+              "Vote count on one list"
+            ],
+            [
+              "hasVoted(list, userId)",
+              "Promise<boolean | null>",
+              "User vote check where supported"
+            ],
+            [
+              "searchBots(list, query, limit?)",
+              "Promise<UniversalBot[]>",
+              "Search a list directory"
+            ],
+            [
+              "refreshStatus(force?)",
+              "Promise<StatusBoard>",
+              "Probe every list"
+            ],
+            [
+              "checkAndReportStatus(force?)",
+              "Promise<StatusBoard>",
+              "Probe, print table, issue links"
+            ],
+            [
+              "widgetUrl(list, botId?)",
+              "string | null",
+              "Widget image url"
+            ],
+            [
+              "viewBotUrl(list, botId?)",
+              "string | null",
+              "Listing page url"
+            ],
+            [
+              "startAutoPost(intervalMs?, stats?)",
+              "void",
+              "Periodic posting, default 30 min"
+            ],
+            [
+              "stopAutoPost()",
+              "void",
+              "Stop periodic posting"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "class VoteWebhookServer extends EventEmitter",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Member",
+            "Description"
+          ],
+          "rows": [
+            [
+              "start() / stop()",
+              "Control the http server"
+            ],
+            [
+              "ingest(listQuery, body, opts)",
+              "Parse and emit without a socket"
+            ],
+            [
+              "address",
+              "http://host:port/path"
+            ],
+            [
+              "isRunning",
+              "Server state"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "class UniversalParser",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Method",
+            "Returns"
+          ],
+          "rows": [
+            [
+              "parseBot(list, payload)",
+              "UniversalBot"
+            ],
+            [
+              "parseBots(list, payload)",
+              "UniversalBot[]"
+            ],
+            [
+              "parseVotes(list, payload)",
+              "number | null"
+            ],
+            [
+              "parseVoteWebhook(list, body, isTest?)",
+              "UniversalVote"
+            ],
+            [
+              "parseCommentWebhook(list, body, kind?)",
+              "UniversalComment"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "class ConsoleReport (static)",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Method",
+            "Returns"
+          ],
+          "rows": [
+            [
+              "table(board)",
+              "Unicode status table string"
+            ],
+            [
+              "issueUrls(dead, repo?)",
+              "Prefilled GitHub issue urls per dead list"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "class StatusChecker (static)",
+          "level": 3
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Method",
+            "Returns"
+          ],
+          "rows": [
+            [
+              "toMarkdown(board)",
+              "Markdown table for READMEs"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Errors",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "BotlistsError carries listId, status and retryAfter so you can react per list. resolveList throws on ambiguous matches and returns null on unknown ids."
+        }
+      ]
+    },
+    {
+      "slug": "custom-lists",
+      "title": "Custom lists",
+      "summary": "Self-hosted or missing lists.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Self-hosted or missing lists."
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "const lists = new Botlists({ lists: [{ id: 'my-list.dev', name: 'My List', website: 'https://my-list.dev', apiPost: 'https://api.my-list.dev/bots/:id/stats', postField: 'server_count', postMethod: 'POST', authHeader: 'Authorization', tokenEnvKey: 'DBL_MYLIST', webhook: { header: 'Authorization', voterField: 'user_id', eventField: null }, supports: { post: true, get: false, widget: false, webhook: true }, apiDocs: null, apiGet: null, viewBot: null, widget: null, shardField: null, shardIdField: null, shardsArrayField: null, }],\n});"
+        },
+        {
+          "type": "paragraph",
+          "text": "Custom lists work everywhere built-in ones do: posting, webhooks, parsing, status probing and the env token pattern. Request built-in support for any live list through the list-request issue template."
+        }
+      ]
+    },
+    {
+      "slug": "fetching-data",
+      "title": "Fetching data",
+      "summary": "fetchBot, fetchVotes, hasVoted, searchBots, widgets.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "fetchBot, fetchVotes, hasVoted, searchBots, widgets."
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "const bot = await lists.fetchBot('discord.bots.gg', '557628352828014614');\nbot.name; // 'Ticket Tool'\nbot.prefix; // '$ (Customizable)'\nbot.library; // 'discord.js' const votes = await lists.fetchVotes('top.gg'); // number | null\nconst voted = await lists.hasVoted('top.gg', userId); // boolean | null\nconst found = await lists.searchBots('botlist.me', 'music', 5); lists.widgetUrl('top.gg'); // widget image url\nlists.viewBotUrl('top.gg'); // listing page url"
+        },
+        {
+          "type": "paragraph",
+          "text": "Note top.gg and voidbots require a token even for reads. Lists without a public bot endpoint throw a BotlistsError with listId attached; catch it and fall back."
+        }
+      ]
+    },
+    {
+      "slug": "frameworks",
+      "title": "Framework support",
+      "summary": "discord.js, Eris, Oceanic, anything else, or no framework at all.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "discord.js, Eris, Oceanic, anything else, or no framework at all."
+        },
+        {
+          "type": "paragraph",
+          "text": "The SDK has no framework lock-in. Pass any client object that exposes a guilds collection and it reads server and shard counts automatically. Or skip the client entirely and hand over the numbers yourself."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Framework",
+            "How to use",
+            "Auto collection"
+          ],
+          "rows": [
+            [
+              "discord.js",
+              "new Botlists({ client })",
+              "guilds.cache.size, shard data"
+            ],
+            [
+              "Eris",
+              "new Botlists({ client })",
+              "guilds Map size"
+            ],
+            [
+              "Oceanic",
+              "new Botlists({ client })",
+              "guilds Map size"
+            ],
+            [
+              "Other frameworks",
+              "new Botlists({ statsProvider })",
+              "you provide it"
+            ],
+            [
+              "No framework",
+              "new Botlists({ statsProvider }) or explicit stats",
+              "you provide it"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "statsProvider: full control, any framework or none"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "const lists = new Botlists({ statsProvider: async () => ({ serverCount: shardManager.totalGuilds, shardCount: shardManager.shardCount, shards: shardManager.perShardCounts, }),\n}); // or per call, no constructor changes\nawait lists.postStats({ serverCount: myGuildCount });"
+        },
+        {
+          "type": "paragraph",
+          "text": "Tip Everything except auto stats collection (webhooks, parser, status checks, posting) never touches your client object - it is plain HTTP and Node builtins."
+        }
+      ]
+    },
+    {
+      "slug": "installation",
+      "title": "Installation",
+      "summary": "Install the package and requirements.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Install the package and requirements."
+        },
+        {
+          "type": "paragraph",
+          "text": "pick your package manager"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "npm install @potenfyrstudios/discord-botlists\nbun add @potenfyrstudios/discord-botlists\npnpm add @potenfyrstudios/discord-botlists"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Requirement",
+            "Minimum",
+            "Notes"
+          ],
+          "rows": [
+            [
+              "Node.js",
+              "18.0.0",
+              "uses global fetch and node:http"
+            ],
+            [
+              "Bun",
+              "1.1.0",
+              "fully supported, recommended for tests"
+            ],
+            [
+              "TypeScript",
+              "5.0",
+              "optional, types ship in the package"
+            ],
+            [
+              "discord.js / Eris",
+              "optional",
+              "pass your client to auto collect stats"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Tip The package never installs express, axios or dotenv. Everything runs on the Node standard library."
+        }
+      ]
+    },
+    {
+      "slug": "introduction",
+      "title": "Introduction",
+      "summary": "What discord-botlists is and why it exists.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "What discord-botlists is and why it exists."
+        },
+        {
+          "type": "paragraph",
+          "text": "discord-botlists is a zero dependency SDK that connects your Discord bot to every botlist at once. It posts your server and shard counts in each list exact wire format, receives votes, comments, reviews and ratings in realtime through one webhook server, parses any list API response into a single normalized shape, and tracks the health of every list it supports."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Post stats to 30+ verified live lists with one call, each mapped to its exact endpoint, auth header and field names.",
+            "Realtime typed events for votes, comments, reviews and ratings. No polling, no delay.",
+            "Universal parser: fetchBot returns the same UniversalBot shape on every list.",
+            "Status tracking: hourly probes detect deprecated and shutdown lists, prune them from the registry automatically, and show latency on the status page.",
+            "Fully typed with strict TypeScript. Zero runtime dependencies. Node 18+ and Bun."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Info v1.0.2 is a complete rewrite. The old express based class from 1.x is gone; see the migration section if you are coming from v1."
+        }
+      ]
+    },
+    {
+      "slug": "migration-v1",
+      "title": "Migrating from v1",
+      "summary": "Old class to new SDK in five minutes.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Old class to new SDK in five minutes."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "discord-botlists 1.x",
+            "2.0.0"
+          ],
+          "rows": [
+            [
+              "new BotLists(webhook, data, port, ip, redirect)",
+              "new Botlists({ webhook: { port, path, secret } })"
+            ],
+            [
+              "botlists.start()",
+              "await lists.startWebhooks()"
+            ],
+            [
+              "on('vote', (name, token) => ...)",
+              "on('vote', (vote) => vote.voterId)"
+            ],
+            [
+              "express dependency",
+              "Zero dependencies, node:http"
+            ],
+            [
+              "axios dependency",
+              "Native fetch with retry-after handling"
+            ],
+            [
+              "manual botlists.json editing",
+              "Generated registry, auto pruned by status sync"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Info Event payloads changed from positional arguments to a single normalized object. Everything you read from vote.raw is still the untouched original body, so old integrations keep working during migration."
+        }
+      ]
+    },
+    {
+      "slug": "posting-stats",
+      "title": "Posting stats",
+      "summary": "postStats, postStatsTo, postViaBotBlock and auto posting.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "postStats, postStatsTo, postViaBotBlock and auto posting."
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "// every list you have a token for\nconst report = await lists.postStats({ serverCount: 120 });\nreport.posted; // 4\nreport.failed; // 0\nreport.skipped; // lists without tokens // shard aware posting\nawait lists.postStats({ serverCount: client.guilds.cache.size, shardCount: client.shard?.count, shards: await client.shard?.fetchClientValues('guilds.cache.size') as number[],\n}); // only some lists, or skip some\nawait lists.postStats({ serverCount: 120 }, { only: ['top.gg', 'botlist.me'] });\nawait lists.postStats({ serverCount: 120 }, { skip: ['bots.ondiscord.xyz'] }); // one specific list\nawait lists.postStatsTo('radarcord', { serverCount: 120 }); // one request, botblock fans out to every list for you\nawait lists.postViaBotBlock({ serverCount: 120 });"
+        },
+        {
+          "type": "heading",
+          "text": "Wire format mapping",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "Every list names the server count differently. The registry stores the exact field per list and builds the correct body automatically:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "List",
+            "Body field",
+            "Auth header"
+          ],
+          "rows": [
+            [
+              "top.gg",
+              "server_count",
+              "Authorization"
+            ],
+            [
+              "discord.bots.gg",
+              "guildCount",
+              "Authorization"
+            ],
+            [
+              "discordbotlist.com",
+              "guilds",
+              "Authorization"
+            ],
+            [
+              "botlist.me",
+              "server_count",
+              "authorization"
+            ],
+            [
+              "disforge.com",
+              "servers",
+              "Authorization"
+            ],
+            [
+              "discordlist.gg",
+              "count",
+              "Authorization"
+            ],
+            [
+              "discord.rovelstars.com",
+              "count",
+              "authorization"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "auto posting on an interval"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "lists.startAutoPost(30 * 60 * 1000); // every 30 minutes, minimum 60s\nlists.stopAutoPost();"
+        },
+        {
+          "type": "paragraph",
+          "text": "Note BotBlock allows one successful request per 120 seconds. postViaBotBlock never retries inside that window; the SDK reports the 429 with retryAfter instead."
+        }
+      ]
+    },
+    {
+      "slug": "rate-limits",
+      "title": "Rate limit safety",
+      "summary": "How the SDK stays polite to every API.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "How the SDK stays polite to every API."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Stats posts: 1 s gap between lists by default (postSpacingMs), one polite retry on 429 honouring Retry-After when it is ≤ 30 s, and ±5% jitter on the auto-post timer so fleets never hit lists in lockstep.",
+            "top.gg shards quirk: an EMPTY shards array zeroes your published server_count on top.gg - the SDK omits the field entirely unless the bot actually reports shard data.",
+            "Vote announcer: sends to the same Discord webhook are spaced ≥ 1 s apart (minIntervalMs), a 429 with a small Retry-After is waited out once, and per-target queues are bounded (maxQueueSize 500, oldest dropped) so a stalled webhook can never grow memory. Timers are unref'd and only alive while a delivery is pending.",
+            "BotBlock mode: one request total, never retried inside their 120 s window.",
+            "Status probes: max 8 concurrent HEAD requests, browser user agent, board cached for 5 minutes.",
+            "Fetches: token header only on endpoints that need it, public reads stay unauthenticated.",
+            "Webhooks (inbound): push based, so there is zero polling traffic against any list API."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "realtime-events",
+      "title": "Realtime events",
+      "summary": "Votes, comments, reviews and ratings with zero delay.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Votes, comments, reviews and ratings with zero delay."
+        },
+        {
+          "type": "paragraph",
+          "text": "startWebhooks launches a dependency free http server. Point each list dashboard at your address with the list id appended and payloads arrive as typed events instantly."
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "await lists.startWebhooks();\nconsole.log(lists.webhook.address); // http://localhost:8080/discord-botlists // give each dashboard:\n// https://yourdomain.dev/discord-botlists/top.gg\n// https://yourdomain.dev/discord-botlists/botlist.me lists.on('vote', (vote) => { vote.listId; // 'top.gg' vote.voterId; // '160105994217586689' vote.voterName; // 'someuser' vote.weight; // 2 on weekend multiplier lists vote.weekend; // true vote.isTest; // dashboard test button vote.query; // { ref: 'partner' } vote.raw; // untouched original body\n}); lists.on('review', (review) => { review.rating; // 1 to 5 when sent review.content; // review text\n}); lists.on('comment', onComment);\nlists.on('rating', onRating);\nlists.on('test', (vote) => console.log('test from', vote.listId));\nlists.on('statsPosted', (report) => console.log(report.posted, 'lists updated'));\nlists.on('error', (error) => console.error(error.message));"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Event",
+            "Payload",
+            "Fired when"
+          ],
+          "rows": [
+            [
+              "vote",
+              "UniversalVote",
+              "A user votes on any list"
+            ],
+            [
+              "comment",
+              "UniversalComment",
+              "A comment arrives"
+            ],
+            [
+              "review",
+              "UniversalComment",
+              "A review arrives"
+            ],
+            [
+              "rating",
+              "UniversalComment",
+              "A rating arrives"
+            ],
+            [
+              "test",
+              "UniversalVote",
+              "A list dashboard sends a test"
+            ],
+            [
+              "statsPosted",
+              "PostReport",
+              "After each postStats fan-out"
+            ],
+            [
+              "status",
+              "StatusBoard",
+              "After each status refresh"
+            ],
+            [
+              "raw",
+              "ParsedWebhook",
+              "Every parsed webhook"
+            ],
+            [
+              "request",
+              "RequestLog",
+              "Every http request received"
+            ],
+            [
+              "error",
+              "Error",
+              "Bad auth, invalid json, internal errors"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Using your own http framework",
+          "level": 3
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "// express, fastify, whatever you already run\napp.post('/webhooks/:list', (req, res) => { lists.ingestWebhook(req.params.list, req.body); res.sendStatus(200);\n});"
+        },
+        {
+          "type": "paragraph",
+          "text": "Tip Webhook payloads are normalized per list using the registry webhook hints: the header each list signs with, the voter id field and whether the list uses an event type field like top.gg v1."
+        }
+      ]
+    },
+    {
+      "slug": "setup",
+      "title": "Setup and tokens",
+      "summary": "Constructing Botlists and providing tokens.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Constructing Botlists and providing tokens."
+        },
+        {
+          "type": "paragraph",
+          "text": "the usual setup"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "import { Client } from 'discord.js';\nimport { Botlists } from '@potenfyrstudios/discord-botlists'; const client = new Client({ intents: ['Guilds'] }); const lists = new Botlists({ client, // optional: discord.js or Eris client tokens: { 'top.gg': process.env.TOPGG_TOKEN, 'discordbotlist.com': process.env.DBL_TOKEN, }, webhook: { port: 8080, // default 8080 path: '/discord-botlists', // default secret: process.env.WEBHOOK_SECRET, }, startupStatusCheck: true, // print the status table on first postStats\n});"
+        },
+        {
+          "type": "heading",
+          "text": "Token resolution order",
+          "level": 3
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Environment variables: DBL_<LIST-ID-UPPERCASED>, for example DBL_TOP.GG.",
+            "The tokens map in the constructor overrides env per list id.",
+            "Lists without a token are skipped by postStats and reported as skipped, never as failures."
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Option",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "botId",
+              "string",
+              "client.user.id",
+              "Your bot application id"
+            ],
+            [
+              "client",
+              "BotClientLike",
+              "null",
+              "discord.js, Eris or Oceanic client for auto stats"
+            ],
+            [
+              "statsProvider",
+              "StatsProvider",
+              "null",
+              "Provide stats yourself: any framework or none"
+            ],
+            [
+              "tokens",
+              "Record<string,string>",
+              "env DBL_*",
+              "Per list tokens, overrides env"
+            ],
+            [
+              "authHeaders",
+              "Record<string,string>",
+              "per list default",
+              "Override the auth header name per list"
+            ],
+            [
+              "lists",
+              "BotlistRecord[]",
+              "[]",
+              "Add custom or self-hosted lists"
+            ],
+            [
+              "webhook",
+              "WebhookOptions",
+              "{}",
+              "Webhook server config"
+            ],
+            [
+              "fetchOptions",
+              "FetchOptions",
+              "timeout 10s, 2 retries",
+              "Applied to every request"
+            ],
+            [
+              "disableStatusCheck",
+              "boolean",
+              "false",
+              "Skip pre-request status lookups"
+            ],
+            [
+              "startupStatusCheck",
+              "boolean",
+              "false",
+              "Probe and print the status table on first post"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "status-checking",
+      "title": "Status checking",
+      "summary": "Latency, uptime state, dead list detection.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Latency, uptime state, dead list detection."
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "const board = await lists.refreshStatus();\nboard.summary; // { live: 33, deprecated: 0, shutdown: 0, unknown: 0 } board.entries[0];\n// { listId, listName, website, state, httpStatus, latencyMs, lastChecked } // probe, print the unicode console table, get github issue links for dead lists\nawait lists.checkAndReportStatus();"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "State",
+            "Meaning",
+            "What happens"
+          ],
+          "rows": [
+            [
+              "live",
+              "Website answered HTTP < 500",
+              "Stays in the registry"
+            ],
+            [
+              "deprecated",
+              "Superseded or announced end of life",
+              "PR opens to remove it"
+            ],
+            [
+              "shutdown",
+              "Unreachable or parked domain",
+              "PR opens to remove it"
+            ],
+            [
+              "unknown",
+              "5xx answers, list is struggling",
+              "Kept, watched closely"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Info The hourly GitHub workflow updates the README table and website on main directly. Only deprecated or shutdown detections open a pull request, so registry changes always get a human review."
+        }
+      ]
+    },
+    {
+      "slug": "universal-parser",
+      "title": "Universal parser",
+      "summary": "One shape for every list response.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "One shape for every list response."
+        },
+        {
+          "type": "paragraph",
+          "text": "Lists name the same concept ten different ways: server_count, guildCount, guilds, servers, count. The parser reads each field in priority order, including nested paths like stats.server_count, and returns UniversalBot:"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "import { UniversalParser } from '@potenfyrstudios/discord-botlists'; const parser = new UniversalParser();\nconst bot = parser.parseBot(listRecord, rawApiResponse); interface UniversalBot { listId: string; listName: string; id: string; name: string; avatar: string | null; owners: string[]; serverCount: number | null; votes: number | null; monthlyVotes: number | null; certified: boolean | null; ratings: { average: number | null; count: number | null }; tags: string[]; raw: unknown; fetchedAt: number; // ...description, invite, prefix, library, github, supportServer\n}"
+        },
+        {
+          "type": "paragraph",
+          "text": "arrays and votes only"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "const many = parser.parseBots(list, rawArray);\nconst justVotes = parser.parseVotes(list, rawResponse);"
+        }
+      ]
+    },
+    {
+      "slug": "vote-announcer",
+      "title": "Vote announcements",
+      "summary": "Realtime vote posts to Discord webhooks - text, embed or Components V2.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Realtime vote posts to Discord webhooks - text, embed or Components V2."
+        },
+        {
+          "type": "paragraph",
+          "text": "The VoteAnnouncer broadcasts every incoming vote to Discord channel webhooks (and any external https endpoint) in realtime. It is DISABLED by default - nothing leaves your process until you pass `enabled: true`. It is built directly on the Discord execute-webhook REST endpoint with plain fetch: no discord.js, no Eris, works inside any framework or none."
+        },
+        {
+          "type": "paragraph",
+          "text": "wire it up"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "const lists = new Botlists({ client, announcer: { enabled: true, // required - off by default format: 'embed-v2', // 'text' | 'embed' | 'embed-v2' webhooks: [process.env.VOTE_WEBHOOK_URL!], // Discord channel webhooks external: ['https://api.example.com/hooks/votes'], // JSON { source, event, list, vote } username: 'Vote Alerts', // optional webhook identity overrides color: 0x5865f2, links: [{ label: 'Vote Again', url: 'https://top.gg/bot/YOUR_BOT/vote', emoji: '🗳️' }], announceTestVotes: false, // dashboard test deliveries: ignore by default },\n});"
+        },
+        {
+          "type": "paragraph",
+          "text": "three render formats"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "// 'text' - plain message content from a {placeholder} template\n{ format: 'text', template: '🗳️ {voter} voted on {list}!' } // 'embed' - classic rich embed (title, description, color, timestamp, thumbnail)\n{ format: 'embed' } // 'embed-v2' - Components V2: section + avatar accessory, separator,\n// link buttons; the IS_COMPONENTS_V2 flag is set for you\n{ format: 'embed-v2' }"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Option",
+            "Default",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "enabled",
+              "false",
+              "master switch for wiring inside Botlists (standalone instances are always active)"
+            ],
+            [
+              "format",
+              "'embed'",
+              "render style: text / embed / embed-v2"
+            ],
+            [
+              "webhooks",
+              "[]",
+              "Discord channel webhook urls (discord.com, discordapp.com, canary, ptb)"
+            ],
+            [
+              "external",
+              "[]",
+              "any https endpoint - receives { source, event, list, vote } JSON"
+            ],
+            [
+              "username / avatarUrl",
+              "webhook default",
+              "override the posting identity"
+            ],
+            [
+              "botToken",
+              "undefined",
+              "read-only: resolves username/avatar via GET /users/@me so posts use the bot’s identity"
+            ],
+            [
+              "template",
+              "see below",
+              "{placeholder} text: {voter} {voterId} {list} {listId} {bot} {botId} {weight} {weekend}"
+            ],
+            [
+              "links",
+              "[]",
+              "link buttons appended to embed-v2 (max 5)"
+            ],
+            [
+              "customize",
+              "undefined",
+              "(vote, payload) => payload - full control, mutate or replace before sending"
+            ],
+            [
+              "announceTestVotes",
+              "false",
+              "also announce dashboard test deliveries"
+            ],
+            [
+              "minIntervalMs",
+              "1000",
+              "spacing between two sends to the SAME target (rate-limit safety)"
+            ],
+            [
+              "maxQueueSize",
+              "500",
+              "per-target queue bound; the oldest vote is dropped when full"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "standalone use"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "import { Botlists, VoteAnnouncer } from '@potenfyrstudios/discord-botlists'; const announcer = new VoteAnnouncer({ format: 'embed-v2', webhooks: [url] });\nannouncer.on('delivered', (d) => console.log('sent to', d.target, d.status));\nconst lists = new Botlists({ client });\nlists.on('vote', (vote) => announcer.announce(vote));"
+        },
+        {
+          "type": "paragraph",
+          "text": "Tip Rate-limit safety is on by default: sends to the same target are spaced ≥ 1 s apart, a 429 with a small Retry-After is waited out exactly once, queues are bounded so a webhook outage can never grow memory, and scheduler timers are unref'd - zero idle resource usage."
+        }
+      ]
+    },
+    {
+      "slug": "webhook-security",
+      "title": "Webhook security",
+      "summary": "How the server rejects fake votes, floods and brute force.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "How the server rejects fake votes, floods and brute force."
+        },
+        {
+          "type": "paragraph",
+          "text": "Anyone who discovers your webhook URL could POST fake votes. The server defends against that with secure defaults: secrets are required, per-IP rate limiting and brute-force lockout are always on, and HMAC payload signing is supported per list."
+        },
+        {
+          "type": "paragraph",
+          "text": "security options"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "const lists = new Botlists({ webhook: { port: 8080, secret: { 'top.gg': 'shared-secret-for-topgg', 'botlist.me': 'another-secret', }, security: { // HMAC-SHA256 signing keys per list. when present, requests from that // list must carry a valid signature in x-signature-256 / // x-hub-signature-256 / x-signature. hmac: { 'top.gg': 'webhook-signing-key' }, // per ip rate limit (default 30/min). extra requests get 429. rateLimit: { max: 30, windowMs: 60_000 }, // ban an ip after N consecutive auth failures (default 10), // for M ms (default 15 minutes). banned ips get 403. banAfterFailures: 10, banDurationMs: 15 * 60_000, // only these lists may POST at all. others get 403. allowedLists: ['top.gg', 'botlist.me', 'discordbotlist.com'], // set true behind nginx/cloudflare so rate limits use the real ip. trustProxy: true, // only for local testing: accept unsigned posts. requireSecret: false, }, },\n});"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Threat",
+            "Defense",
+            "Response"
+          ],
+          "rows": [
+            [
+              "Fake votes (no secret)",
+              "Secret required on every POST",
+              "401"
+            ],
+            [
+              "Replayed/forged payloads",
+              "top.gg v1 signature or HMAC-SHA256 check",
+              "401"
+            ],
+            [
+              "Captured delivery replayed later",
+              "v1 timestamp window (10 min)",
+              "401"
+            ],
+            [
+              "Secret brute force",
+              "Failure counter per ip",
+              "403 ban after 10"
+            ],
+            [
+              "Request floods",
+              "Per ip token bucket",
+              "429 + Retry-After"
+            ],
+            [
+              "Giant payloads",
+              "512 KB body limit",
+              "413"
+            ],
+            [
+              "Unlisted sources",
+              "allowedLists check",
+              "403"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "top.gg v1 signed deliveries",
+          "level": 3
+        },
+        {
+          "type": "paragraph",
+          "text": "top.gg migrated its webhooks: instead of the shared password in the Authorization header, every v1 delivery carries `x-topgg-signature: t=<unix seconds>,v1=<hex>` where v1 is HMAC-SHA256 of `<t>.<rawBody>` keyed with your whs_-prefixed webhook secret. The SDK verifies this scheme automatically whenever the `top.gg` secret is configured - keep using the same secret, nothing else changes. The legacy Authorization header (and the other lists’ signature headers) keep working alongside it."
+        },
+        {
+          "type": "paragraph",
+          "text": "verify a v1 delivery inside your own framework route"
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "// With headers passed, ingest() enforces transport auth itself and returns\n// null on a bad signature. Without headers it trusts your framework's auth\n// and only parses.\nconst parsed = lists.webhook.ingest('top.gg', req.body, { headers: { 'x-topgg-signature': req.headers['x-topgg-signature'] },\n});\nif (!parsed) return res.status(401).end();"
+        },
+        {
+          "type": "paragraph",
+          "text": "The v1 payload is wrapped ({\"vote\":{\"userId\":..,\"botId\":..,\"type\":\"vote\"|\"test\"}}). The SDK flattens it transparently: your `vote` event still receives voterId, botId and a `raw` field holding the original enveloped body. Dashboard test deliveries (type \"test\") arrive on the `test` event with isTest: true."
+        },
+        {
+          "type": "paragraph",
+          "text": "Note The server throws at start() when requireSecret is true (the default) and no secret was configured. This is intentional: an open webhook endpoint will receive fake votes within hours of going public."
+        }
+      ]
+    },
+    {
+      "slug": "documentation",
+      "title": "Introduction",
+      "summary": "What discord-botlists is and why it exists.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "What discord-botlists is and why it exists."
+        },
+        {
+          "type": "paragraph",
+          "text": "discord-botlists is a zero dependency SDK that connects your Discord bot to every botlist at once. It posts your server and shard counts in each list exact wire format, receives votes, comments, reviews and ratings in realtime through one webhook server, parses any list API response into a single normalized shape, and tracks the health of every list it supports."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Post stats to 30+ verified live lists with one call, each mapped to its exact endpoint, auth header and field names.",
+            "Realtime typed events for votes, comments, reviews and ratings. No polling, no delay.",
+            "Universal parser: fetchBot returns the same UniversalBot shape on every list.",
+            "Status tracking: hourly probes detect deprecated and shutdown lists, prune them from the registry automatically, and show latency on the status page.",
+            "Fully typed with strict TypeScript. Zero runtime dependencies. Node 18+ and Bun."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Info v1.0.2 is a complete rewrite. The old express based class from 1.x is gone; see the migration section if you are coming from v1."
+        }
+      ]
+    },
+    {
+      "slug": "license",
+      "title": "License",
+      "summary": "discord-botlists is released under the Apache License 2.0 with the Commons Clause. In plain terms: the SDK is free for almost everything. The one thing you cannot do is sell the SDK itself.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "discord-botlists is released under the Apache License 2.0 with the Commons Clause. In plain terms: the SDK is free for almost everything. The one thing you cannot do is sell the SDK itself."
+        },
+        {
+          "type": "heading",
+          "text": "What you can do"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Use it in any project, personal or commercial, at any scale, forever.",
+            "Fork it, modify it, and ship your changes under the same license.",
+            "Build products, services and businesses on top of it, paid or free.",
+            "Self-host it and redistribute your copies.",
+            "Bundle it into closed-source applications; the Apache-2.0 terms cover that."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "What you cannot do"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Sell the software itself: offering @potenfyrstudios/discord-botlists (or a fork of it) as a paid product.",
+            "Charge for a product or service whose value comes entirely or substantially from the functionality of the SDK. That is the Commons Clause, and it is the only restriction.",
+            "Use PotenFYR Studios names, logos or project branding in ways that imply endorsement. See NOTICE.md (https://github.com/PotenFYR-Studios/discord-botlists/blob/master/NOTICE.md) for trademark ownership, including the botlist names."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Keep the notices"
+        },
+        {
+          "type": "paragraph",
+          "text": "Copies and substantial extracts must carry the Apache-2.0 license text and the Commons Clause notice. That attribution line is the whole catch; keep it and you are fine."
+        },
+        {
+          "type": "heading",
+          "text": "The document that rules"
+        },
+        {
+          "type": "paragraph",
+          "text": "This page is a summary for humans, not legal advice. The LICENSE file in the repo (https://github.com/PotenFYR-Studios/discord-botlists/blob/master/LICENSE) is the authoritative document; where this page and the LICENSE disagree, the LICENSE wins."
+        }
+      ]
+    },
+    {
+      "slug": "project-reference",
+      "title": "discord-botlists reference",
+      "summary": "The universal multi-botlist SDK for Discord bots: post server and shard stats to every verified botlist, receive realtime vote webhooks, and parse every botlist's API shape into one normalized model - all from one zero-dependency package.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The universal multi-botlist SDK for Discord bots: post server and shard stats to every verified botlist, receive realtime vote webhooks, and parse every botlist's API shape into one normalized model - all from one zero-dependency package."
+        },
+        {
+          "type": "heading",
+          "text": "What it does"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Stats posting to verified, live botlists, each with its correct wire format, auth header and endpoint learned from the list's own API docs plus the BotBlock directory. Dead lists get pruned automatically by the hourly status sync.",
+            "Realtime vote, comment and review events through a built-in webhook server with typed events - no polling, no delay, and no express dependency.",
+            "Universal parser that normalizes any list's bot payload into one UniversalBot shape so you never juggle server_count, guildCount, guilds and count again.",
+            "Status tracking - automated hourly probes detect deprecated or shut-down lists, tracking latency and HTTP state per list.",
+            "Fully typed - strict TypeScript, generic event emitter, and autocomplete for every option."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "The idea"
+        },
+        {
+          "type": "paragraph",
+          "text": "Posting stats and handling every list's webhook format yourself means weeks of glue code. This SDK does it with no runtime dependencies and no framework lock-in."
+        },
+        {
+          "type": "heading",
+          "text": "Post a server count"
+        },
+        {
+          "type": "paragraph",
+          "text": "Install @potenfyrstudios/discord-botlists with npm, pnpm or Bun. Set TOPGG_TOKEN in the bot process environment."
+        },
+        {
+          "type": "code",
+          "language": "js",
+          "text": "import { Botlists } from '@potenfyrstudios/discord-botlists'\n\nconst lists = new Botlists({\n  tokens: { 'top.gg': process.env.TOPGG_TOKEN }\n})\nconst report = await lists.postStats({ serverCount: 42 })\nconsole.log(report)"
+        },
+        {
+          "type": "paragraph",
+          "text": "Replace 42 with the guild count across all shards. To collect counts automatically, pass a supported bot client or a statsProvider to the constructor. Call startAutoPost() for periodic updates after the bot is ready."
+        },
+        {
+          "type": "heading",
+          "text": "Receive votes"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use the built-in server or mount an adapter. An Express route at /votes/:list receives Top.gg events at /votes/top.gg. Configure a separate secret per list and preserve the raw request body for verification. See the SDK examples (https://github.com/PotenFYR-Studios/discord-botlists#readme) for Express and Fetch handlers."
+        },
+        {
+          "type": "heading",
+          "text": "Works everywhere"
+        },
+        {
+          "type": "paragraph",
+          "text": "discord.js, Eris, Oceanic, or anything with a guilds cache - or no framework at all. Node 18+ or Bun 1.1+."
+        },
+        {
+          "type": "heading",
+          "text": "Links"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "npm: npmjs.com/package/@potenfyrstudios/discord-botlists (https://www.npmjs.com/package/@potenfyrstudios/discord-botlists)",
+            "Source: github.com/PotenFYR-Studios/discord-botlists (https://github.com/PotenFYR-Studios/discord-botlists)"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "status",
+      "title": "Botlist status board",
+      "summary": "Probed hourly by GitHub Actions with HEAD requests (GET fallback), 8 concurrent, browser user agent. When a list turns deprecated or shutdown it is pruned from the registry via an automatic pull request, so registry changes are always human reviewed.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Probed hourly by GitHub Actions with HEAD requests (GET fallback), 8 concurrent, browser user agent. When a list turns deprecated or shutdown it is pruned from the registry via an automatic pull request, so registry changes are always human reviewed."
+        },
+        {
+          "type": "paragraph",
+          "text": "Loading status board..."
+        }
+      ]
     }
   ],
   "logo": "assets/logo.png"
